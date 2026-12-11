@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch tập gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: giáo án in sẵn, gọn, trung tính, đọc lướt trước buổi tập
+     IDEA: tờ giáo án của huấn luyện viên: mỗi bài một hàng, đủ thông tin trên một dòng mắt
+     PICTURE: bảng bài tập (tên + số hiệp | cách làm | video) là phần chính của trang
+     COLOUR: trắng, xám nhạt, chữ gần đen; một màu xanh dương cho mục đang chọn và link
+     TYPE: Inter cho toàn trang, phân cấp bằng cỡ và độ đậm */
+  :root{
+    color-scheme:light dark;
+    --bg:#FFFFFF; --panel:#F5F6F7; --ink:#16181B; --muted:#5D636A; --line:#E3E5E8; --accent:#2156D9; --accent-soft:#EAF0FD;
+    --ok:#1D7A45; --ok-soft:#E6F3EB; --warn-soft:#FDF5DD; --warn-ink:#6B4E00; --no:#B42328; --no-soft:#FBEAEA;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141517; --panel:#1D1F22; --ink:#ECEDEF; --muted:#A1A7AE; --line:#2E3135; --accent:#7AA2FF; --accent-soft:#1E2740;
+      --ok:#5CC98A; --ok-soft:#1A2B21; --warn-soft:#332B14; --warn-ink:#EDC966; --no:#FF8A8F; --no-soft:#331C1E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141517; --panel:#1D1F22; --ink:#ECEDEF; --muted:#A1A7AE; --line:#2E3135; --accent:#7AA2FF; --accent-soft:#1E2740;
+    --ok:#5CC98A; --ok-soft:#1A2B21; --warn-soft:#332B14; --warn-ink:#EDC966; --no:#FF8A8F; --no-soft:#331C1E;
+  }
+  :root[data-theme="light"]{color-scheme:light} :root[data-theme="dark"]{color-scheme:dark}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  a{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  h1,h2,h3,h4{font-weight:650;letter-spacing:-.011em;text-wrap:balance}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 max(16px,2.5vw) 32px}
+
+  /* Thanh trên cùng */
+  .top{display:flex;align-items:center;gap:24px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .top h1{margin:0;font-size:18px;white-space:nowrap}
+  .intro{margin:12px 0 16px;font-size:.88rem;color:var(--muted);max-width:90ch}
+  nav.main{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
+    padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .seg button{border:0;background:transparent;color:var(--muted);font:500 14px/1.2 inherit;font-family:inherit;min-height:48px;border-radius:8px;cursor:pointer}
+  .seg button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+  .view{display:none}
+  .view.on{display:block}
+
+  /* Danh sách ngày */
+  .week{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px;scrollbar-width:none}
+  .wd{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;
+    border-radius:8px;padding:6px 12px;min-height:44px;display:flex;align-items:center;gap:6px;text-align:left}
+  .wd .d{font-weight:650}
+  .wd .t{color:var(--muted);font-size:.86rem;white-space:nowrap}
+  .wd .w{display:none}
+  .wd.rest .d,.wd.rest .t{color:var(--muted);font-weight:500}
+  .wd[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .wd[aria-selected="true"] .d,.wd[aria-selected="true"] .t{color:var(--accent)}
+  .wd.today .t::after{content:"hôm nay";margin-left:6px;font-size:.7rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+
+  /* Tiêu đề ngày */
+  .dayhead{margin:0 0 12px}
+  .dayhead .k{font-size:.84rem;color:var(--muted)}
+  .dayhead h2{margin:0;font-size:24px;line-height:1.2}
+  .meta{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.88rem;color:var(--muted);margin-top:4px}
+  .meta span{white-space:nowrap}
+  .dayhead .note{margin:6px 0 0;font-size:.88rem;color:var(--muted);max-width:80ch}
+
+  /* Bảng bài tập */
+  .exlist{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .ex{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-areas:"num nm" ". how" ". media";gap:6px 12px;padding:14px;border-top:1px solid var(--line)}
+  .ex:first-child{border-top:0}
+  .num{grid-area:num;font-weight:650;color:var(--muted);font-size:.95rem;line-height:1.35}
+  .nm{grid-area:nm}
+  .ex h3{margin:0;font-size:1rem;line-height:1.35}
+  .en{color:var(--muted);font-size:.84rem}
+  .dose{margin-top:4px;font-weight:700;font-size:1.05rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .how{grid-area:how;font-size:.92rem}
+  .how p{margin:0}
+  .tip{margin:6px 0 0!important;font-size:.88rem;background:var(--warn-soft);border-radius:6px;padding:6px 10px}
+  .tip b{color:var(--warn-ink);font-weight:600}
+  .err{margin:6px 0 0!important;font-size:.88rem}
+  .err b{color:var(--no);font-weight:600}
+  .alt{margin:6px 0 0!important;font-size:.88rem;color:var(--muted)}
+  .alt b{color:var(--ink);font-weight:600}
+  .media{grid-area:media;display:flex;flex-direction:column;gap:4px}
+  .vid{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;text-decoration:none;color:var(--ink)}
+  .thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--panel)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb i{position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;
+    display:grid;place-items:center;font-style:normal;font-size:.65rem}
+  .thumb em{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.68rem;padding:0 4px;border-radius:3px}
+  .vinfo b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.84rem;line-height:1.35;font-weight:500}
+  .vinfo span{display:block;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vid:hover .vinfo b{color:var(--accent)}
+  .tt{font-size:.82rem;text-decoration:none}
+  .tt:hover{text-decoration:underline}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .tag{font-size:.72rem;padding:0 7px;border-radius:4px;border:1px solid var(--line);color:var(--muted);line-height:1.6}
+  .tag.main{background:var(--panel);border-color:var(--panel);color:var(--ink);font-weight:600}
+
+  /* Giãn cơ + kết thúc buổi */
+  .stretch{margin-top:12px}
+  .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;margin-top:8px}
+  .st{background:var(--panel);border-radius:8px;padding:10px 12px}
+  .st b{font-size:.9rem;font-weight:600}
+  .st p{margin:2px 0 0;font-size:.84rem;color:var(--muted)}
+  .after{margin-top:12px;font-size:.9rem;color:var(--muted)}
+  .after b{color:var(--ink);font-weight:600}
+  .restcard{border:1px solid var(--line);border-radius:12px;padding:24px}
+  .restcard h2{margin:0;font-size:22px}
+  .restcard p{color:var(--muted);margin:6px 0 0}
+
+  /* Các mục chung */
+  .sec{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+  .sec h2{font-size:17px;line-height:1.3;margin:0 0 8px}
+  .sec p{margin:0 0 8px}
+  .muted{color:var(--muted);font-size:.86rem}
+  ul.clean{margin:0;padding-left:18px}
+  ul.clean li{margin:4px 0}
+  .stlist{display:grid;gap:6px;margin:10px 0}
+  .stlist .st{display:block}
+  .gvid{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;text-decoration:none;color:var(--ink)}
+
+  /* Ăn uống */
+  .macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 8px}
+  .macro{background:var(--panel);border-radius:8px;padding:8px 6px;text-align:center}
+  .macro b{display:block;font-size:1rem;font-weight:700;white-space:nowrap}
+  .macro span{font-size:.76rem;color:var(--muted)}
+  @media (max-width:520px){ .macros{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .meal{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:.92rem}
+  .meal:first-child{border-top:0;padding-top:2px}
+  .meal .t b{display:block;font-weight:600}
+  .meal .t span{font-size:.78rem;color:var(--muted);white-space:nowrap}
+  .meal .kc{font-size:.8rem;color:var(--muted);margin-top:2px}
+  .meal.grab{background:var(--panel);border-radius:8px;padding:9px 10px;border-top:0;margin:2px -10px}
+  .grabgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;margin-top:8px}
+  .food{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .food h4{margin:0;font-size:.92rem}
+  .food .note{font-size:.84rem;margin:4px 0}
+  .food .note::before{content:"Ghi chú: ";color:var(--muted)}
+  .food .kc{font-size:.78rem;color:var(--muted)}
+  .badge{display:inline-block;font-size:.66rem;font-weight:700;background:var(--ok);color:var(--bg);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+  .swap{display:grid;grid-template-columns:100px minmax(0,1fr)}
+  .swap div{padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+  .swap div:nth-child(-n+2){border-top:0}
+  .swap .l{font-weight:600;padding-right:10px}
+  .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  @media (max-width:560px){ .three{grid-template-columns:1fr} }
+  .col{border-radius:8px;padding:10px 12px;font-size:.88rem}
+  .col h4{margin:0 0 4px;font-size:.92rem}
+  .col{background:var(--panel)} .col.ok h4{color:var(--ok)}
+  .col.mid h4{color:var(--warn-ink)}
+  .col.no h4{color:var(--no)}
+  .col ul{margin:0;padding-left:16px}
+
+  /* Hướng dẫn */
+  .steps{counter-reset:s;list-style:none;margin:0;padding:0}
+  .steps li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:8px;padding:4px 0}
+  .steps li::before{content:counter(s) ".";font-weight:650;color:var(--muted)}
+  .timeline{margin:0;padding:0}
+  .tl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+  .tl:first-child{border-top:0}
+  .tl b{font-weight:600}
+  .tl span{font-size:.9rem;color:var(--muted)}
+
+  /* Máy tính bảng */
+  @media (min-width:700px){
+    .ex{grid-template-columns:24px minmax(0,1fr) 160px;grid-template-areas:"num nm media" ". how media"}
+    .media .vid{grid-template-columns:1fr;gap:4px}
+    .media .vinfo b{display:none}
+  }
+  /* Máy tính */
+  @media (min-width:1000px){
+    body{padding-bottom:0}
+    .top{position:sticky;top:0;z-index:20;background:var(--bg)}
+    nav.main{position:static;border:0;padding:0;background:none}
+    .seg{display:flex;gap:2px}
+    .seg button{min-height:36px;padding:0 14px}
+    #plan.on{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+    .side{position:sticky;top:76px}
+    .week{flex-direction:column;gap:2px;overflow:visible;margin:0}
+    .wd{border-color:transparent;padding:7px 10px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 6px;min-height:0}
+    .wd:hover{background:var(--panel)}
+    .wd .w{display:none}
+    .ex{grid-template-columns:24px minmax(0,.9fr) minmax(0,1.4fr) 140px;grid-template-areas:"num nm how media";gap:6px 20px;padding:14px 16px}
+    .stgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+    .cols .sec{margin-bottom:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Lịch tập gym</h1>
+    <nav class="main">
+      <div class="seg" role="tablist">
+        <button role="tab" data-view="plan">Lịch tập</button>
+        <button role="tab" data-view="food">Ăn uống</button>
+        <button role="tab" data-view="guide">Hướng dẫn</button>
+      </div>
+    </nav>
+  </header>
+  <p class="intro">Người mới tập, thứ 2 đến thứ 6, mỗi buổi khoảng 75 phút (tối đa 90). Mục tiêu: giảm mỡ, tăng cơ, dáng đẹp toàn diện. Video hướng dẫn đều đăng từ năm 2022 trở lại đây.</p>
+
+  <!-- ============ LỊCH TẬP ============ -->
+  <section class="view" id="plan">
+    <aside class="side"><div class="week" id="week"></div></aside>
+    <div class="maincol"><div id="dayhead"></div><div id="day"></div></div>
+  </section>
+
+  <!-- ============ ĂN UỐNG ============ -->
+  <section class="view" id="food">
+    <div class="cols"><div class="c"><div class="sec">
+      <h2>Mục tiêu mỗi ngày</h2>
+      <p>Với mức tập 5 buổi/tuần, cơ thể dùng khoảng <b>2.450 kcal/ngày</b>. Ăn ít hơn khoảng 500–600 kcal để giảm mỡ mà vẫn giữ và tăng được cơ.</p>
+      <div class="macros">
+        <div class="macro"><b>1.800–1.900</b><span>kcal</span></div>
+        <div class="macro"><b>130–135 g</b><span>đạm</span></div>
+        <div class="macro"><b>220–230 g</b><span>tinh bột</span></div>
+        <div class="macro"><b>45–55 g</b><span>chất béo</span></div>
+      </div>
+      <p class="muted">Mục tiêu giảm khoảng 0,5 kg mỗi tuần. Giảm nhanh hơn 1 kg/tuần dễ mất cơ.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Thực đơn mẫu ngày đi tập</h2>
+      <p class="muted">Giờ tập <b>18h–19h15</b>, uống whey trước buổi tập.</p>
+      <div class="meals">
+        <div class="meal"><div class="t"><b>Sáng</b><span>7h</span></div>
+          <div>1 quả chuối, 2 quả trứng luộc<div class="kc">~250 kcal · 14 g đạm</div></div></div>
+        <div class="meal grab"><div class="t"><b>Trưa</b><span>12h</span></div>
+          <div><b>Đặt GrabFood</b>: chọn 1 món trong danh sách bên dưới. Vì bữa sáng nhẹ, ưu tiên món có nhãn NÊN và ăn hết phần đạm<div class="kc">500–550 kcal · 35–45 g đạm</div></div></div>
+        <div class="meal"><div class="t"><b>Bữa phụ</b><span>16h–16h30</span></div>
+          <div><b>2 quả chuối</b> hoặc <b>1 củ khoai lang luộc vừa</b> (khoảng 220–230 g). Nạp tinh bột để có sức tập<div class="kc">~200 kcal · 2–4 g đạm</div></div></div>
+        <div class="meal grab"><div class="t"><b>Whey</b><span>17h30</span></div>
+          <div><b>1 muỗng whey (~30 g) pha 250–300 ml nước</b>, uống trước giờ tập 30 phút. Không pha sữa để tiêu hoá nhanh, không bị đầy bụng khi tập<div class="kc">~120 kcal · 24 g đạm</div></div></div>
+        <div class="meal"><div class="t"><b>Tập</b><span>18h–19h15</span></div>
+          <div>Uống 500–700 ml nước trong buổi tập, chia thành từng ngụm giữa các hiệp</div></div>
+        <div class="meal"><div class="t"><b>Tối</b><span>19h45–20h15</span></div>
+          <div>Ăn trong vòng 1 tiếng sau tập: <b>1,5 chén cơm</b> (khoảng 225 g cơm chín; hoặc <b>khoảng 330 g khoai lang luộc</b>, tức 2 củ vừa), <b>200 g ức gà hoặc thịt thăn heo</b> (cân sống, luộc hoặc quay nồi chiên không dầu), 1 đĩa rau xào ít dầu, 1 quả cam hoặc táo<div class="kc">750–800 kcal · 50–55 g đạm</div></div></div>
+      </div>
+      <p class="muted" style="margin-top:10px">Tổng: khoảng <b>1.800–1.900 kcal, 128–138 g đạm</b>. Không ăn thêm sau bữa tối. Bữa sáng nhẹ nên bữa tối là bữa lớn nhất.<br>
+      <b>Ngày nghỉ</b> (T7, CN): bữa phụ 16h ăn 1 quả chuối hoặc nửa củ khoai lang, bữa tối ăn 1 chén cơm. <b>Vẫn uống 1 muỗng whey</b> vào buổi chiều để đủ đạm.</p>
+    </div>
+
+    </div><div class="c"><div class="sec" id="grab">
+      <h2>Bữa trưa đặt GrabFood</h2>
+      <p class="muted">Mục tiêu 500–550 kcal, 35–45 g đạm. Số kcal là ước tính, mỗi quán nấu một khác. Món có nhãn <span class="badge">NÊN</span> dùng cho ngày thường, các món khác ăn 1–2 lần/tuần.</p>
+      <div class="grabgrid" id="grabgrid"></div>
+      <ul class="clean" style="margin-top:14px">
+        <li><b>Đồ uống:</b> trà đá, nước lọc, trà không đường. Không gọi kèm nước ngọt hay trà sữa.</li>
+        <li><b>Món ít đạm</b> (phở, bún, gỏi cuốn): thêm 1–2 quả trứng luộc vào bữa phụ 16h.</li>
+        <li><b>Món nhiều dầu mỡ</b> (cơm tấm, bún chả): bữa tối hôm đó bớt nửa chén cơm (còn 1 chén), ăn nhiều rau.</li>
+        <li><b>Mẹo:</b> lưu 3–4 quán gần chỗ làm vào mục yêu thích trên Grab.</li>
+      </ul>
+    </div>
+
+    </div></div><div class="cols"><div class="c"><div class="sec">
+      <h2>Đổi món tương đương</h2>
+      <div class="swap">
+        <div class="l">150 g ức gà</div><div>150 g thịt thăn heo (chọn thăn, không chọn nạc vai vì nhiều mỡ hơn) · 150 g bò nạc · 180 g cá rô phi/cá lóc · 230 g cá basa (cá basa ít đạm hơn) · 150 g tôm · 3 quả trứng + 4 lòng trắng · 300 g đậu phụ (luộc, sốt cà, áp chảo ít dầu)</div>
+        <div class="l">1 chén cơm<br><span class="muted" style="font-weight:400">(~150 g cơm chín)</span></div><div>220–230 g khoai lang luộc (1 củ vừa) · 1 ổ bánh mì nhỏ · 1 bát bún/phở ít bánh · 60 g yến mạch</div>
+        <div class="l">Rau</div><div>Rau xanh nào cũng được: cải, muống, bông cải, dưa leo, cà chua… ăn thoải mái</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Ăn ngoài thì chọn gì</h2>
+      <div class="three">
+        <div class="col ok"><h4>✓ Nên</h4><ul><li>Cơm gà luộc/nướng bỏ da</li><li>Phở bò tái, ít bánh</li><li>Gỏi cuốn tôm thịt</li><li>Cơm phần nhiều rau</li></ul></div>
+        <div class="col mid"><h4>~ Hạn chế</h4><ul><li>Cơm tấm sườn mỡ</li><li>Bún chả, bún đậu</li><li>Xôi, bánh mì pate</li><li>Đồ nướng tẩm mật ong</li></ul></div>
+        <div class="col no"><h4>✕ Tránh</h4><ul><li>Gà rán, đồ chiên</li><li>Mì gói, cơm chiên</li><li>Nước ngọt, trà sữa</li><li>Bia rượu</li></ul></div>
+      </div>
+    </div>
+
+    </div><div class="c"><div class="sec">
+      <h2>Nguyên tắc chung</h2>
+      <ul class="clean">
+        <li><b>Bữa chính nào cũng có đạm:</b> sáng 2 quả trứng, trưa và tối 1 phần ức gà hoặc thăn heo to bằng lòng bàn tay trở lên. Nên ăn cá 1–2 bữa/tuần để có omega-3.</li>
+        <li>Ăn tinh bột nhiều nhất ở bữa trước và sau khi tập.</li>
+        <li>Luộc, hấp, áp chảo, nướng. 1–2 thìa dầu mỗi bữa là đủ.</li>
+        <li>Uống <b>2,5–3 lít nước</b>, ngủ <b>7–8 tiếng</b>. Ngủ ít dễ đói và khó giảm mỡ.</li>
+        <li><b>Whey:</b> 1 muỗng trước tập mỗi ngày. Chọn loại whey có tem nhập khẩu rõ ràng, mua ở cửa hàng chính hãng. <b>Creatine</b> 3–5 g/ngày (không bắt buộc) có thể pha chung với whey. Lưu ý: creatine làm cơ giữ thêm nước, cân có thể tăng 1–2 kg trong vài tuần đầu. Đó không phải là mỡ.</li>
+        <li><b>Điều chỉnh:</b> 2–3 tuần cân không giảm thì bớt nửa chén cơm/ngày. Mệt, tạ giảm liên tục thì thêm lại.</li>
+      </ul>
+    </div>
+    </div></div>
+  </section>
+
+  <!-- ============ HƯỚNG DẪN ============ -->
+  <section class="view" id="guide">
+    <div class="cols"><div class="c"><div class="sec">
+      <h2>Khởi động 10 phút</h2>
+      <ol class="steps">
+        <li><div>5 phút đạp xe hoặc đi bộ nhanh cho nóng người.</div></li>
+        <li><div>Xoay khớp cổ, vai, cổ tay, hông, gối, cổ chân, mỗi khớp 10 vòng.</div></li>
+        <li><div>Bài đầu tiên: làm 2 hiệp nhẹ (khoảng 50% rồi 70% mức tạ) trước khi vào hiệp thật.</div></li>
+        <li><div>Cuối buổi: giãn cơ 3–4 phút (5 động tác bên dưới).</div></li>
+      </ol>
+    </div>
+
+    <div class="sec">
+      <h2>Cách tập</h2>
+      <ul class="clean">
+        <li><b>Ưu tiên dáng đẹp:</b> vai rộng + lưng xô (dáng chữ V), ngực trên, tay, bụng, chân cân đối. Mỗi nhóm cơ được tập 2 lần/tuần. Vai giữa tập 3 lần/tuần vì đây là chỗ tạo dáng nhanh nhất.</li>
+        <li><b>Số hiệp × số lần:</b> làm đúng như ghi ở mỗi bài. Nghỉ <b>2 phút</b> giữa các hiệp ở bài nặng (Squat, Sumo Deadlift, đẩy ngực, kéo xô, đạp đùi, đẩy hông), <b>1 phút</b> ở bài nhỏ (tay, vai, bụng, bắp chân). Nghỉ đủ ở bài nặng giúp nâng được tạ nặng hơn và tăng cơ tốt hơn.</li>
+        <li><b>Tay còn yếu:</b> 2–4 tuần đầu cứ dùng bài ở dòng "Chưa làm được" (chủ yếu là máy). Giảm tạ nhưng giữ đủ số hiệp và số lần. Bài kéo mà tay mỏi trước lưng thì dùng dây quấn cổ tay (khoảng 50–100 nghìn ở cửa hàng thể thao). Khi làm bài máy dễ dàng thì chuyển dần về bài gốc.</li>
+        <li><b>Chọn tạ:</b> làm xong số lần quy định vẫn còn sức làm thêm 2 lần là vừa.</li>
+        <li><b>Tăng tạ:</b> khi mọi hiệp đều làm đủ số lần tối đa một cách dễ dàng, buổi sau tăng 1 nấc.</li>
+        <li><b>Nhịp:</b> nâng 1 giây, hạ chậm 2–3 giây. Thở ra khi đẩy/kéo, hít vào khi hạ.</li>
+        <li>Đau mỏi cơ vài ngày đầu là bình thường. <b>Đau nhói ở khớp thì dừng bài đó.</b></li>
+        <li>Nhờ PT hoặc nhân viên phòng tập chỉnh dáng Squat và Sumo Deadlift ở 2–3 buổi đầu.</li>
+        <li><b>Ngoài giờ tập:</b> đi bộ 7.000–10.000 bước/ngày. Đây là cách đốt mỡ thêm dễ nhất.</li>
+        <li>Nếu có bệnh tim mạch, huyết áp, hoặc chấn thương lưng, gối, vai: hỏi bác sĩ trước khi tập.</li>
+      </ul>
+    </div>
+
+    </div><div class="c"><div class="sec">
+      <h2>Giãn cơ 3–4 phút sau mỗi buổi</h2>
+      <p>Ngày nào cũng làm 5 động tác dưới đây. Mỗi động tác giữ <b>30 giây</b> (mỗi bên), căng nhẹ, không đau, không nhún.</p>
+      <div class="stlist" id="stlist"></div>
+      <a class="vid" href="https://www.youtube.com/watch?v=E_OcaT_psuc" target="_blank" rel="noopener">
+        <span class="thumb"><img src="https://i.ytimg.com/vi/E_OcaT_psuc/mqdefault.jpg" alt="" loading="lazy"><i>▶</i><em>5:32</em></span>
+        <span class="vinfo"><b>Muốn xem mẫu: 5 phút giãn cơ sau khi tập</b><span>YouTube · Dương Thu Hà Fitness (Hi Sunna)</span></span></a>
+    </div>
+
+
+    <div class="sec">
+      <h2>Lộ trình 12 tuần</h2>
+      <div class="timeline">
+        <div class="tl"><b>Tuần 1–2: làm quen</b><span>Mỗi bài 2 hiệp, tạ thật nhẹ, chỉ học động tác. Squat ôm tạ đơn hoặc tập máy Smith.</span></div>
+        <div class="tl"><b>Tuần 3–6: tăng dần</b><span>Tập đủ số hiệp như lịch, tăng tạ mỗi tuần.</span></div>
+        <div class="tl light"><b>Tuần 7: tập nhẹ</b><span>Giữ mức tạ, giảm một nửa số hiệp để cơ thể hồi phục.</span></div>
+        <div class="tl"><b>Tuần 8–11: tăng tạ</b><span>Tiếp tục tăng tạ. Có thể chuyển sang Squat tạ đòn.</span></div>
+        <div class="tl light"><b>Tuần 12: tập nhẹ và đánh giá</b><span>So sánh cân, vòng eo, mức tạ với tuần đầu để lên lịch mới.</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Theo dõi tiến độ</h2>
+      <ul class="clean">
+        <li><b>Cân:</b> mỗi sáng sau khi đi vệ sinh, trước khi ăn. So sánh <b>trung bình cả tuần</b>.</li>
+        <li><b>Vòng eo:</b> đo ngang rốn mỗi 2 tuần.</li>
+        <li><b>Ảnh:</b> chụp trước, sau, nghiêng mỗi 4 tuần, cùng chỗ, cùng ánh sáng.</li>
+        <li><b>Mức tạ:</b> ghi số kg từng bài vào ghi chú điện thoại sau mỗi buổi. Tạ tăng dần là bạn đang tiến bộ. Ở vài tháng đầu, sức mạnh tăng nhanh hơn cơ bắp, nên hãy xem thêm số đo vòng eo và ảnh chụp.</li>
+      </ul>
+    </div>
+
+    </div></div>
+  </section>
+</div>
+
+<script>
+const ALT = {
+  "Squat":"Ôm 1 tạ đơn trước ngực rồi ngồi xuống (Goblet Squat), hoặc tập ở máy Smith có thanh trượt giữ tạ.",
+  "Sumo Deadlift":"Ôm 1 tạ đơn giữa hai chân, đứng chân rộng ngồi xuống đứng lên (Dumbbell Sumo Squat). Tay mỏi trước chân thì dùng dây quấn cổ tay (lifting straps).",
+  "Incline Dumbbell Press":"Máy đẩy ngực ghế dốc (Incline Chest Press Machine).",
+  "Bench Press":"Máy đẩy ngực (Chest Press Machine), hoặc tập với thanh đòn không lắp tạ.",
+  "Overhead Triceps Extension":"Ngồi ghế có tựa lưng, hai tay ôm 1 tạ đơn nhẹ duỗi qua đầu (Dumbbell Overhead Extension).",
+  "Lateral Raise":"Bắt đầu với tạ 1–2 kg, hoặc kéo cáp thấp từng tay (Cable Lateral Raise).",
+  "Lat Pulldown":"Tay cầm không chắc thì dùng dây quấn cổ tay (lifting straps), hoặc tập máy kéo xô tay cầm riêng (Machine Pulldown).",
+  "One Arm Dumbbell Row":"Máy kéo ngang có đệm tựa ngực (Chest Supported Row Machine).",
+  "Dumbbell Curl":"Giảm tạ còn 3–5 kg, hoặc cuốn bằng cáp (Cable Curl).",
+  "Hammer Curl":"Giảm tạ còn 3–5 kg, hoặc cuốn cáp với dây thừng (Cable Rope Curl).",
+  "Dumbbell Shoulder Press":"Máy đẩy vai (Shoulder Press Machine).",
+  "Hip Thrust":"Máy đẩy hông (Hip Thrust Machine), hoặc nằm sàn nâng hông không tạ (Glute Bridge).",
+  "Bulgarian Split Squat":"Không cầm tạ, một tay vịn cột cho thăng bằng. Vẫn khó thì bước lùi tại chỗ không tạ (Reverse Lunge).",
+  "Hanging Knee Raise":"Nằm ngửa nâng chân (Lying Leg Raise), hoặc tựa lưng vào ghế có tay chống để co gối (Captain's Chair Knee Raise)."
+};
+const DAYS = [
+  { d:"T2", tab:"Thứ 2", title:"Chân", short:"Chân", min:"~75", after:"Đi bộ dốc 15 phút", note:"Buổi chân nặng nhất trong tuần. Khởi động kỹ trước khi Squat.", ex:[
+    ["Gánh tạ ngồi xuống đứng lên","Squat","4 × 10–12","Thanh tạ đặt trên cơ vai sau, không đè lên cổ. Chân rộng bằng vai, mũi chân hơi mở. Hít sâu, gồng bụng, đẩy hông ra sau rồi ngồi xuống tới khi đùi song song sàn. Đẩy cả bàn chân xuống sàn để đứng lên, gối đi theo hướng mũi chân."],
+    ["Kéo tạ đòn chân rộng","Sumo Deadlift","3 × 8–10","Chân rộng gần gấp đôi vai, mũi chân mở ra ngoài, thanh tạ sát ống chân. Tay cầm thanh ở giữa hai gối, ưỡn ngực, lưng thẳng. Đạp sàn và đưa hông ra trước để đứng thẳng, giữ thanh tạ sát người cả lúc lên và xuống. Bắt đầu với tạ nhẹ."],
+    ["Ngồi máy đạp đùi","Leg Press","4 × 10–12","Lưng và mông áp sát đệm, chân đặt giữa bàn đạp, rộng bằng vai. Hạ tới khi gối gập khoảng 90°, mông chưa nhấc khỏi đệm, rồi đạp ra bằng cả bàn chân. Không khoá thẳng gối ở trên."],
+    ["Ngồi máy móc đùi sau","Seated Leg Curl","3 × 12","Ngồi tựa lưng sát ghế, đệm chân đặt ngay trên gót, kéo gót xuống và về phía dưới ghế, giữ 1 giây rồi trả về chậm. Không nhấc mông khỏi ghế."],
+    ["Đứng nhón gót","Standing Calf Raise","3 × 15","Đứng trên bục, gót thả ra ngoài mép. Hạ gót xuống thấp hết mức, nhón lên cao nhất, giữ 1 giây rồi hạ chậm."]
+  ]},
+  { d:"T3", tab:"Thứ 3", title:"Ngực + Tay sau + Vai", short:"Ngực", min:"~75", after:"Đi bộ dốc 15 phút", ex:[
+    ["Nằm ghế dốc đẩy tạ đơn","Incline Dumbbell Press","4 × 10–12","Ghế nghiêng khoảng 30°, lưng trên và mông áp ghế, hai chân chống chắc sàn. Hạ tạ xuống ngang ngực trên, khuỷu tay chếch khoảng 45–60° so với thân. Đẩy lên tới gần thẳng tay. Tập bài này đầu tiên khi còn khoẻ."],
+    ["Nằm đẩy ngực tạ đòn","Bench Press","3 × 10–12","Nằm ghế phẳng, mắt ngay dưới thanh tạ, khép hai bả vai lại, hai chân chống chắc sàn. Tay cầm rộng hơn vai một chút. Hạ thanh tạ chậm chạm nhẹ giữa ngực, khuỷu tay chếch khoảng 45–70° so với thân, rồi đẩy thẳng lên."],
+    ["Đè cáp tay sau","Triceps Pushdown","4 × 12–15","Đứng thẳng, hơi nghiêng người trước, khuỷu tay ép sát hông và đứng yên. Chỉ cẳng tay di chuyển: đẩy tay cầm xuống tới khi thẳng tay, giữ 1 giây, trả về chậm tới ngang ngực."],
+    ["Kéo cáp duỗi tay sau qua đầu","Overhead Triceps Extension","4 × 12","Quay lưng vào máy cáp, bước một chân lên trước, gồng bụng. Hai khuỷu tay chỉ về phía trước và giữ sát đầu. Duỗi thẳng tay ra trước và lên trên, rồi gập lại chậm cho căng tay sau."],
+    ["Đứng dang tạ sang ngang","Lateral Raise","3 × 15","Tạ nhẹ 2–5 kg, khuỷu tay hơi cong, người hơi nghiêng trước. Dang tay sang hai bên tới ngang vai, dẫn bằng khuỷu tay, hạ chậm 2–3 giây. Nghỉ ngắn 45–60 giây."],
+    ["Kéo dây cáp về mặt","Face Pull","3 × 15","Ròng rọc đặt ngang mặt, cầm dây thừng. Kéo dây về phía trán, tách hai đầu dây sang hai bên, khuỷu tay mở cao ngang vai. Giữ 1 giây, trả về chậm. Cân bằng vai sau với các bài đẩy."]
+  ]},
+  { d:"T4", tab:"Thứ 4", title:"Lưng + Tay trước", short:"Lưng", min:"~75", after:"Đi bộ dốc 15 phút", ex:[
+    ["Ngồi kéo cáp từ trên xuống","Lat Pulldown","4 × 10–12","Chỉnh đệm gối giữ chặt đùi, tay cầm rộng hơn vai. Hơi ngả người ra sau, ưỡn ngực. Hạ bả vai xuống trước rồi kéo thanh về ngực trên, khuỷu tay hướng xuống sàn. Trả lên chậm cho duỗi hết tay."],
+    ["Ngồi kéo cáp ngang bụng","Seated Cable Row","4 × 10–12","Ngồi thẳng lưng, gối hơi cong, ưỡn ngực. Kéo tay cầm về sát bụng, khép hai bả vai lại, giữ 1 giây. Duỗi tay về trước chậm, thân người vẫn thẳng."],
+    ["Chống tay lên ghế kéo tạ một tay","One Arm Dumbbell Row","3 × 10–12 mỗi tay","Một tay một gối chống ghế, lưng phẳng song song sàn. Kéo tạ về phía hông, khuỷu tay sát người, giữ 1 giây rồi hạ chậm cho căng lưng."],
+    ["Đứng cuốn tạ đơn tay trước","Dumbbell Curl","4 × 12–15","Đứng thẳng, khuỷu tay sát hông và đứng yên, lòng bàn tay hướng lên. Cuốn tạ lên ngang vai, siết tay trước 1 giây, hạ chậm 2–3 giây tới khi thẳng tay.","Giữ cố định thân trên, không lắc lư người. Làm 12–15 lần với tạ vừa sức."],
+    ["Cuốn tạ đơn kiểu cầm búa","Hammer Curl","4 × 12","Cầm tạ đơn dựng đứng như cầm búa, lòng bàn tay hướng vào người, cố định khuỷu tay, cuốn tạ lên ngang ngực rồi hạ chậm."]
+  ]},
+  { d:"T5", tab:"Thứ 5", title:"Vai + Ngực + Bụng", short:"Vai", min:"~75", after:"Đi bộ dốc 20 phút", note:"Có thêm bài ép ngực để ngực được tập 2 lần/tuần (tổng 10 hiệp/tuần).", ex:[
+    ["Ngồi đẩy tạ đơn qua đầu","Dumbbell Shoulder Press","3 × 10–12","Ngồi ghế dựng gần thẳng, lưng áp ghế. Tạ bắt đầu ngang tai, khuỷu tay hơi chếch ra trước. Đẩy lên quá đầu tới gần thẳng tay rồi hạ chậm về ngang tai."],
+    ["Ngồi máy ép ngực","Pec Deck","3 × 12–15","Chỉnh ghế để tay cầm ngang ngực, lưng áp đệm. Khuỷu tay hơi cong, ép hai tay vào nhau trước ngực như động tác ôm, siết ngực 1 giây, mở ra chậm tới khi thấy ngực căng."],
+    ["Đứng dang tạ sang ngang","Lateral Raise","4 × 12–15","Tạ nhẹ 2–5 kg, khuỷu tay hơi cong, người hơi nghiêng trước. Dang tay sang hai bên tới ngang vai, dẫn bằng khuỷu tay, hạ chậm 2–3 giây."],
+    ["Kéo dây cáp về mặt","Face Pull","3 × 15","Ròng rọc đặt ngang mặt, cầm dây thừng. Kéo dây về phía trán, tách hai đầu dây sang hai bên, khuỷu tay mở cao ngang vai. Giữ 1 giây, trả về chậm."],
+    ["Nằm gập bụng","Crunch","3 × 15","Nằm ngửa trên sàn, co gối, bàn chân áp sàn. Tay duỗi về phía gối (dễ nhất) hoặc đặt cạnh tai. Thở ra, cuộn vai lên khỏi sàn khoảng 10–15 cm, lưng dưới vẫn áp sàn, siết bụng 1 giây, hạ chậm.","Đừng dùng tay kéo cổ. Để tay gần tai, chỉ dùng bụng nâng người."]
+  ]},
+  { d:"T6", tab:"Thứ 6", title:"Mông + Đùi sau + Vai", short:"Mông", min:"~75", after:"Đi bộ dốc 20 phút", note:"Buổi chân thứ hai, nhẹ hơn thứ 2.", ex:[
+    ["Tựa lưng vào ghế đẩy hông","Hip Thrust","3 × 10–12","Mép ghế ngay dưới bả vai, thanh tạ có đệm đặt ngang hông. Bàn chân rộng bằng vai, đặt sao cho ở trên cùng ống chân dựng thẳng. Đẩy hông lên tới khi thân thẳng từ vai tới gối, siết mông 1 giây, hạ chậm."],
+    ["Gác chân sau lên ghế ngồi xuống","Bulgarian Split Squat","3 × 10 mỗi chân","Mu bàn chân sau gác lên ghế, chân trước bước xa khoảng 2 bàn chân. Thân người hơi đổ trước, hạ thẳng xuống tới khi đùi trước gần song song sàn, đẩy bằng gót chân trước để đứng lên.","Giữ thân trên vững, đừng đổ người quá nhiều ra trước."],
+    ["Nằm sấp máy móc đùi sau","Lying Leg Curl","4 × 10–12","Nằm sấp, đầu gối ngay mép đệm, đệm chân đặt ngay trên gót. Ép hông xuống đệm, móc gót về phía mông, giữ 1 giây rồi hạ chậm tới gần thẳng chân."],
+    ["Treo xà co gối","Hanging Knee Raise","3 × 10–12","Treo người, tay rộng bằng vai, gồng bụng để người không đung đưa. Co gối lên ngang hông rồi cuộn hông thêm một chút, hạ chậm."],
+    ["Đứng dang tạ sang ngang","Lateral Raise","3 × 15","Giống bài dang tạ ở thứ 3 và thứ 5: tạ nhẹ, khuỷu tay hơi cong, dang tới ngang vai, hạ chậm. Lần tập vai giữa thứ 3 trong tuần để vai rộng."],
+    ["Đứng nhón gót","Standing Calf Raise","3 × 15","Lần tập bắp chân thứ 2 trong tuần. Nhón gót lên cao hết mức, giữ 1 giây, hạ xuống chậm cho căng hết bắp chân."]
+  ]},
+  { d:"T7", tab:"Thứ 7", short:"Nghỉ", rest:true },
+  { d:"CN", tab:"Chủ nhật", short:"Nghỉ", rest:true }
+];
+
+const VIDS = {
+  "Squat":["qJcesrdD0X4","Hướng dẫn Squat với kỹ thuật hoàn hảo","SmallGym","12:54",2024],
+  "Sumo Deadlift":["OrFq006QWxU","Sumo Deadlift: chọn tư thế hợp với tỉ lệ cơ thể","SmallGym","6:09",2023],
+  "Leg Press":["1HzPDRu3U4c","Leg Press cho người mới: các lỗi sai hay gặp","YourFit Private Gym","6:35",2022],
+  "Seated Leg Curl":["2HPJkYT-5zo","Seated Leg Curl: 7 sai lầm khiến đùi sau không phát triển","SmallGym","5:43",2026],
+  "Lying Leg Curl":["2HPJkYT-5zo","Video dùng máy ngồi, các lỗi sai giống máy nằm","SmallGym","5:43",2026],
+  "Bench Press":["xSrjMjjoxEM","Đẩy ngực chuẩn kỹ thuật, không bị mỏi vai trước và tay sau","SmallGym","6:04",2023],
+  "Incline Dumbbell Press":["V8oPgko2alE","Kỹ thuật đẩy ngực ghế dốc với tạ đơn","SmallGym","10:08",2024],
+  "Triceps Pushdown":["RNd1XifLPeg","Triceps Pushdown cho người mới","YourFit Private Gym","4:25",2022],
+  "Overhead Triceps Extension":["WcRA1j2wfn4","Tay sau với dây cáp, phần Overhead Extension từ phút 6:45","PT Fitness","10:54",2024,405],
+  "Lat Pulldown":["ZXb5HGjK1f8","Sai lầm khi kéo xô bị mỏi tay và kỹ thuật đúng","SmallGym","10:32",2024],
+  "Seated Cable Row":["LCHju8ZAqJU","Kỹ thuật ngồi kéo cáp ngang bụng","SmallGym","10:29",2024],
+  "One Arm Dumbbell Row":["nGqwxM4l6vM","Kỹ thuật kéo tạ đơn một tay","SmallGym","8:57",2024],
+  "Dumbbell Shoulder Press":["0I10wx3fg3c","Kỹ thuật đẩy vai với tạ đơn","SmallGym","8:36",2024],
+  "Pec Deck":["szQk9YnN0R8","Máy ép ngực (Pec Fly) và lưu ý, từ phút 6:25","Anh Sơn Nguyễn Fitness","12:08",2023,385],
+  "Dumbbell Curl":["jjnJHhzZUUM","5 lỗi sai khi cuốn tay trước (tiếng Anh, bật phụ đề tiếng Việt)","Jeremy Ethier","7:34",2022],
+  "Standing Calf Raise":["YAZWixO6NWc","8 sai lầm khi tập bắp chân (hoạt hình, giải thích theo nghiên cứu)","BS Que","8:02",2026],
+  "Hanging Knee Raise":["EPYiJmxBo94","Nâng chân trên ghế tựa và lỗi đá chân, từ phút 6:30","Anh Sơn Nguyễn Fitness","12:10",2023,390],
+  "Hammer Curl":["w2GbcWoQr-Q","Kỹ thuật cuốn tạ kiểu cầm búa","SmallGym","10:02",2025],
+  "Lateral Raise":["F7DlykphJc4","Kỹ thuật dang tạ sang ngang","SmallGym","12:45",2024],
+  "Face Pull":["94vy2V23vCk","Kỹ thuật kéo cáp về mặt","SmallGym","8:39",2024],
+  "Crunch":["EPYiJmxBo94","Gập bụng và lỗi gập hông, từ phút 1:46 (làm trên ghế dốc, người mới làm trên sàn)","Anh Sơn Nguyễn Fitness","12:10",2023,106],
+  "Hip Thrust":["VSCqAl0xsj4","Hip Thrust đúng cách cho người mới","PT Fitness","7:54",2024],
+  "Bulgarian Split Squat":["LFmn4jRAs08","Bulgarian Split Squat: cách đặt chân, vị trí gối (lớp có HLV)","HT Fitness","9:38",2023]
+};
+const ERR = {
+  "Squat":"Gối đổ vào trong khi đứng lên. Gót nhấc khỏi sàn. Cong lưng dưới ở điểm thấp nhất.",
+  "Sumo Deadlift":"Hạ hông thấp như ngồi squat. Gối đổ vào trong (gối phải đẩy theo hướng mũi chân). Để tạ rời xa người, cong lưng khi kéo.",
+  "Leg Press":"Hạ quá sâu làm mông và lưng dưới nhấc khỏi đệm. Khoá thẳng gối ở trên cùng. Dùng tay đẩy gối hỗ trợ.",
+  "Seated Leg Curl":"Mông trượt khỏi ghế. Không kéo hết biên độ. Thả tạ rơi nhanh thay vì hạ chậm.",
+  "Lying Leg Curl":"Nhấc hông khỏi đệm khi kéo. Giật tạ bằng đà. Hạ không hết biên độ.",
+  "Standing Calf Raise":"Nhún nảy nhanh, không hạ hết gót xuống. Gập gối để đẩy người lên.",
+  "Incline Dumbbell Press":"Ghế dựng quá cao (trên 45°) làm bài chuyển sang tập vai. Mở khuỷu tay ngang vai. Nhấc mông khỏi ghế khi đẩy.",
+  "Bench Press":"Nảy tạ khỏi ngực. Nhấc mông khỏi ghế. Mở khuỷu tay ngang vai, dễ đau khớp vai.",
+  "Triceps Pushdown":"Khuỷu tay rời khỏi hông, đưa ra trước. Cúi người dùng sức lưng ép xuống. Tạ nặng làm người lắc.",
+  "Overhead Triceps Extension":"Khuỷu tay bè rộng sang hai bên. Ưỡn lưng dưới. Không duỗi hết tay ở cuối.",
+  "Lateral Raise":"Tạ nặng phải vung người lấy đà. Nhún vai lên tai. Nâng cao quá vai.",
+  "Face Pull":"Tạ nặng làm ngả người ra sau. Khuỷu tay hạ thấp, kéo bằng tay. Nhún vai.",
+  "Lat Pulldown":"Ngả người ra sau nhiều, kéo bằng đà. Kéo thanh ra sau gáy. Chỉ kéo bằng tay, không hạ bả vai xuống trước.",
+  "Seated Cable Row":"Đung đưa người trước sau. Nhún vai lên tai. Cong lưng khi duỗi tay về trước.",
+  "One Arm Dumbbell Row":"Xoay thân người để kéo tạ lên. Cong lưng. Kéo tạ về ngực thay vì về hông.",
+  "Dumbbell Curl":"Vung người, đưa khuỷu tay ra trước. Hạ tạ nhanh, không duỗi hết tay.",
+  "Hammer Curl":"Lắc người lấy đà. Khuỷu tay di chuyển ra trước. Hạ tạ nhanh.",
+  "Dumbbell Shoulder Press":"Ưỡn lưng dưới quá mức. Hạ tạ quá ít, không về ngang tai. Để hai tạ đập vào nhau ở trên.",
+  "Pec Deck":"Ghế chỉnh sai: tay cầm phải ngang ngực. Nhún vai, đẩy vai ra trước. Mở tay quá rộng ra sau, căng khớp vai.",
+  "Crunch":"Đan tay sau gáy rồi kéo cổ. Ngồi dậy cả người (gập ở hông): lúc đó cơ đùi làm việc thay bụng, chỉ cần cuộn vai lên. Làm nhanh, giật người, nín thở.",
+  "Hip Thrust":"Ưỡn lưng dưới ở trên cùng thay vì siết mông. Ngửa cổ ra sau, cằm nên hướng về ngực. Đặt chân quá xa hoặc quá gần.",
+  "Bulgarian Split Squat":"Chân trước đặt quá gần ghế làm gót nhấc lên. Gối trước đổ vào trong. Đổ người ra trước, đẩy bằng chân sau.",
+  "Hanging Knee Raise":"Đung đưa người lấy đà. Đá chân lên mà không cuộn hông: lúc đó chủ yếu cơ đùi làm việc. Hạ chân quá nhanh."
+};
+
+/* Giãn cơ: 5 động tác, ngày nào cũng giống nhau */
+const STRETCH = [
+  ["Đùi trước","Đứng vịn tường, nắm cổ chân kéo gót về mông."],
+  ["Đùi sau","Đứng, gác gót lên ghế thấp, chân thẳng, cúi người về trước."],
+  ["Ngực + vai","Đan hai tay sau lưng, ưỡn ngực, kéo tay ra sau."],
+  ["Lưng + tay sau","Đưa một tay qua đầu, nghiêng người sang bên kia."],
+  ["Lưng dưới + mông","Quỳ, ngồi lên gót, cúi người, duỗi tay ra trước (tư thế em bé)."]
+];
+
+/* Nhóm cơ: [cơ chính, cơ phụ] */
+const MUSC = {
+  "Squat":[["Đùi trước"],["Mông","Đùi sau"]],
+  "Sumo Deadlift":[["Đùi sau","Mông"],["Lưng dưới","Đùi trong"]],
+  "Leg Press":[["Đùi trước"],["Mông"]],
+  "Seated Leg Curl":[["Đùi sau"],[]],
+  "Bench Press":[["Ngực"],["Tay sau","Vai trước"]],
+  "Incline Dumbbell Press":[["Ngực trên"],["Vai trước","Tay sau"]],
+  "Triceps Pushdown":[["Tay sau"],[]],
+  "Overhead Triceps Extension":[["Tay sau"],[]],
+  "Lat Pulldown":[["Lưng xô"],["Tay trước"]],
+  "Seated Cable Row":[["Lưng giữa"],["Lưng xô","Tay trước"]],
+  "One Arm Dumbbell Row":[["Lưng xô"],["Lưng giữa","Tay trước"]],
+  "Dumbbell Curl":[["Tay trước"],[]],
+  "Dumbbell Shoulder Press":[["Vai trước"],["Vai giữa","Tay sau"]],
+  "Pec Deck":[["Ngực"],[]],
+  "Lateral Raise":[["Vai giữa"],[]],
+  "Hammer Curl":[["Tay trước"],["Cẳng tay"]],
+  "Face Pull":[["Vai sau"],["Lưng trên"]],
+  "Crunch":[["Bụng"],[]],
+  "Hip Thrust":[["Mông"],["Đùi sau"]],
+  "Bulgarian Split Squat":[["Đùi trước","Mông"],["Đùi sau"]],
+  "Lying Leg Curl":[["Đùi sau"],[]],
+  "Hanging Knee Raise":[["Bụng dưới"],["Hông"]],
+  "Standing Calf Raise":[["Bắp chân"],[]]
+};
+
+const FOODS = [
+  ["Cơm ức gà / hộp eat clean","Tìm \"eat clean\", \"healthy\", \"ức gà\". Chọn hộp có gạo lứt hoặc khoai, nhiều rau","450–550 kcal · 35–45 g đạm",1],
+  ["Cơm gà luộc / hấp","\"Ít cơm, bỏ da gà, thêm rau\"","500–550 kcal · 35 g đạm",1],
+  ["Salad ức gà hoặc bò","\"Nước sốt để riêng\", dùng một nửa sốt. Hơi ít kcal: bữa phụ 16h ăn đủ phần","350–450 kcal · 30–35 g đạm",1],
+  ["Phở bò tái / chín","\"Ít bánh, thêm thịt\". Không ăn quẩy","450–500 kcal · 30–35 g đạm",0],
+  ["Cơm cá kho / cá hấp","\"Ít cơm, thêm rau luộc\"","500–600 kcal · 30–35 g đạm",0],
+  ["Bún bò Huế","\"Ít bún, thêm thịt\", bỏ chả nếu được","500–600 kcal · 30 g đạm",0],
+  ["Bún chả","\"Ít bún\". Ăn nhiều rau, ít nước chấm","550–650 kcal · 30 g đạm",0],
+  ["Gỏi cuốn tôm thịt (4–5 cuốn)","Ít đạm: bữa phụ 16h thêm 2 quả trứng luộc","300–350 kcal · 20 g đạm",0],
+  ["Cơm tấm sườn (thỉnh thoảng)","\"Ít cơm, không mỡ hành, không bì chả\"","650–750 kcal · 35 g đạm",0]
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- main views ---------- */
+const segBtns = [...document.querySelectorAll(".seg button")];
+function showView(v){
+  segBtns.forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === v));
+  try { history.replaceState(null, "", "#" + v); } catch(e) {}
+}
+segBtns.forEach(b => b.onclick = () => { showView(b.dataset.view); window.scrollTo({top:0}); });
+
+/* ---------- week strip & day ---------- */
+const week = document.getElementById("week");
+const dayEl = document.getElementById("day");
+const headEl = document.getElementById("dayhead");
+const todayIdx = (new Date().getDay() + 6) % 7; // 0 = T2 ... 6 = CN
+let cur = todayIdx;
+
+DAYS.forEach((d, i) => {
+  const b = document.createElement("button");
+  b.className = "wd" + (d.rest ? " rest" : "") + (i === todayIdx ? " today" : "");
+  b.innerHTML = `<span class="d">${d.d}</span><span class="t">${d.short}</span>`;
+  b.title = d.tab + (i === todayIdx ? " (hôm nay)" : "");
+  b.onclick = () => renderDay(i);
+  week.appendChild(b);
+});
+
+function setsOf(e){ return parseInt(e[2]) || 1; }
+function musc(en){
+  const m = MUSC[en]; if (!m) return "";
+  return `<div class="tags">${m[0].map(x=>`<span class="tag main">${x}</span>`).join("")}${m[1].map(x=>`<span class="tag">${x}</span>`).join("")}</div>`;
+}
+
+function renderDay(i){
+  cur = i;
+  [...week.children].forEach((b, k) => b.setAttribute("aria-selected", k === i));
+  const d = DAYS[i];
+  if (d.rest) {
+    headEl.innerHTML = "";
+    dayEl.innerHTML = `<div class="restcard"><h2>${d.tab}: nghỉ</h2>
+      <p>Có thể đi bộ nhẹ 30–45 phút. Ngủ đủ giấc, ăn đủ đạm để cơ phục hồi.</p></div>`;
+    return;
+  }
+  const total = d.ex.reduce((a, e) => a + setsOf(e), 0);
+  headEl.innerHTML = `<div class="dayhead">
+      <div class="k">${d.tab}${i === todayIdx ? ", hôm nay" : ""}</div>
+      <h2>${d.title}</h2>
+      <div class="meta"><span>Khoảng ${d.min.replace("~","")} phút</span><span>${d.ex.length} bài, ${total} hiệp</span><span>Sau tập: ${d.after.toLowerCase()}</span></div>
+      ${d.note ? `<p class="note">${d.note}</p>` : ""}
+      <div class="tags"><span class="tag main">Cơ chính</span><span class="tag">Cơ phụ</span></div>
+    </div>`;
+  let html = `<div class="exlist">`;
+  d.ex.forEach((e, j) => {
+    const v = VIDS[e[1]];
+    html += `<article class="ex">
+      <div class="num">${j+1}</div>
+      <div class="nm"><h3>${e[0]}</h3><div class="en">${e[1]}</div><div class="dose">${e[2]}</div>${musc(e[1])}</div>
+      <div class="how"><p>${e[3]}</p>${ERR[e[1]] ? `<p class="err"><b>Lỗi hay gặp:</b> ${ERR[e[1]]}</p>` : ""}${ALT[e[1]] ? `<p class="alt"><b>Chưa làm được:</b> ${ALT[e[1]]}</p>` : ""}</div>
+      <div class="media">${v ? `<a class="vid" href="https://www.youtube.com/watch?v=${v[0]}${v[5] ? "&t=" + v[5] + "s" : ""}" target="_blank" rel="noopener" title="${esc(v[1])}">
+        <span class="thumb"><img src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg" alt="" loading="lazy"><i>▶</i><em>${v[3]}</em></span>
+        <span class="vinfo"><b>${esc(v[1])}</b><span>${esc(v[2])}, ${v[4]}</span></span></a>` : ""}</div>
+    </article>`;
+  });
+  html += `</div>`;
+  html += `<div class="stretch"><h2 style="font-size:17px;margin:20px 0 0">Giãn cơ 3–4 phút sau buổi tập</h2>
+      <p class="muted" style="margin:2px 0 0">Mỗi động tác giữ 30 giây (mỗi bên), căng nhẹ, không đau.</p>
+      <div class="stgrid">${STRETCH.map(x => `<div class="st"><b>${x[0]}</b><p>${x[1]}</p></div>`).join("")}</div></div>`;
+  html += `<p class="after"><b>Kết thúc buổi:</b> ${d.after.toLowerCase()} trên máy chạy (độ dốc 8–12, tốc độ 4–5 km/h), rồi giãn cơ.</p>`;
+  dayEl.innerHTML = html;
+}
+
+/* ---------- GrabFood cards ---------- */
+document.getElementById("grabgrid").innerHTML = FOODS.map(f =>
+  `<div class="food${f[3] ? " star" : ""}"><h4>${esc(f[0])}${f[3] ? '<span class="badge">NÊN</span>' : ""}</h4>
+   <div class="note">${esc(f[1])}</div><div class="kc">${f[2]}</div></div>`).join("");
+
+/* ---------- stretch list in guide ---------- */
+document.getElementById("stlist").innerHTML = STRETCH.map((x,n) =>
+  `<div class="st"><b>${n+1}. ${x[0]}</b><p>${x[1]}</p></div>`).join("");
+
+/* ---------- init ---------- */
+renderDay(todayIdx);
+const start = (location.hash || "").slice(1);
+showView(["plan","food","guide"].includes(start) ? start : "plan");
+</script>
+</body>
+</html>
