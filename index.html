@@ -367,8 +367,7 @@ const ALT = {
   "Dumbbell Curl":"Giảm tạ còn 3–5 kg, hoặc cuốn bằng cáp (Cable Curl).",
   "Hammer Curl":"Giảm tạ còn 3–5 kg, hoặc cuốn cáp với dây thừng (Cable Rope Curl).",
   "Dumbbell Shoulder Press":"Máy đẩy vai (Shoulder Press Machine).",
-  "Hip Thrust":"Máy đẩy hông (Hip Thrust Machine), hoặc nằm sàn nâng hông không tạ (Glute Bridge).",
-  "Bulgarian Split Squat":"Không cầm tạ, một tay vịn cột cho thăng bằng. Vẫn khó thì bước lùi tại chỗ không tạ (Reverse Lunge).",
+  "Hip Thrust Machine":"Phòng tập không có máy: nằm sàn nâng hông (Glute Bridge), đặt 1 tạ đơn trên hông.",
   "Hanging Knee Raise":"Nằm ngửa nâng chân (Lying Leg Raise), hoặc tựa lưng vào ghế có tay chống để co gối (Captain's Chair Knee Raise)."
 };
 const DAYS = [
@@ -394,16 +393,17 @@ const DAYS = [
     ["Đứng cuốn tạ đơn tay trước","Dumbbell Curl","4 × 12–15","Đứng thẳng, khuỷu tay sát hông và đứng yên, lòng bàn tay hướng lên. Cuốn tạ lên ngang vai, siết tay trước 1 giây, hạ chậm 2–3 giây tới khi thẳng tay.","Giữ cố định thân trên, không lắc lư người. Làm 12–15 lần với tạ vừa sức."],
     ["Cuốn tạ đơn kiểu cầm búa","Hammer Curl","4 × 12","Cầm tạ đơn dựng đứng như cầm búa, lòng bàn tay hướng vào người, cố định khuỷu tay, cuốn tạ lên ngang ngực rồi hạ chậm."]
   ]},
-  { d:"T5", tab:"Thứ 5", title:"Vai + Ngực + Bụng", short:"Vai", min:"~75", after:"Đi bộ dốc 20 phút", note:"Có thêm bài ép ngực để ngực được tập 2 lần/tuần (tổng 10 hiệp/tuần).", ex:[
+  { d:"T5", tab:"Thứ 5", title:"Vai + Ngực + Lưng + Bụng", short:"Vai", min:"~75", after:"Đi bộ dốc 20 phút", note:"Có thêm bài ép ngực và kéo xô để ngực và lưng xô đều được tập 2 lần/tuần (ngực tổng 10 hiệp/tuần).", ex:[
     ["Ngồi đẩy tạ đơn qua đầu","Dumbbell Shoulder Press","3 × 10–12","Ngồi ghế dựng gần thẳng, lưng áp ghế. Tạ bắt đầu ngang tai, khuỷu tay hơi chếch ra trước. Đẩy lên quá đầu tới gần thẳng tay rồi hạ chậm về ngang tai."],
+    ["Ngồi kéo cáp từ trên xuống","Lat Pulldown","3 × 10–12","Giống bài kéo xô ở thứ 4: tay cầm rộng hơn vai, ưỡn ngực, hạ bả vai xuống trước rồi kéo thanh về ngực trên, trả lên chậm cho duỗi hết tay. Lần tập lưng xô thứ 2 trong tuần để lưng rộng."],
     ["Ngồi máy ép ngực","Pec Deck","3 × 12–15","Chỉnh ghế để tay cầm ngang ngực, lưng áp đệm. Khuỷu tay hơi cong, ép hai tay vào nhau trước ngực như động tác ôm, siết ngực 1 giây, mở ra chậm tới khi thấy ngực căng."],
     ["Đứng dang tạ sang ngang","Lateral Raise","4 × 12–15","Tạ nhẹ 2–5 kg, khuỷu tay hơi cong, người hơi nghiêng trước. Dang tay sang hai bên tới ngang vai, dẫn bằng khuỷu tay, hạ chậm 2–3 giây."],
     ["Kéo dây cáp về mặt","Face Pull","3 × 15","Ròng rọc đặt ngang mặt, cầm dây thừng. Kéo dây về phía trán, tách hai đầu dây sang hai bên, khuỷu tay mở cao ngang vai. Giữ 1 giây, trả về chậm."],
     ["Nằm gập bụng","Crunch","3 × 15","Nằm ngửa trên sàn, co gối, bàn chân áp sàn. Tay duỗi về phía gối (dễ nhất) hoặc đặt cạnh tai. Thở ra, cuộn vai lên khỏi sàn khoảng 10–15 cm, lưng dưới vẫn áp sàn, siết bụng 1 giây, hạ chậm.","Đừng dùng tay kéo cổ. Để tay gần tai, chỉ dùng bụng nâng người."]
   ]},
   { d:"T6", tab:"Thứ 6", title:"Mông + Đùi sau + Vai", short:"Mông", min:"~75", after:"Đi bộ dốc 20 phút", note:"Buổi chân thứ hai, nhẹ hơn thứ 2.", ex:[
-    ["Tựa lưng vào ghế đẩy hông","Hip Thrust","3 × 10–12","Mép ghế ngay dưới bả vai, thanh tạ có đệm đặt ngang hông. Bàn chân rộng bằng vai, đặt sao cho ở trên cùng ống chân dựng thẳng. Đẩy hông lên tới khi thân thẳng từ vai tới gối, siết mông 1 giây, hạ chậm."],
-    ["Gác chân sau lên ghế ngồi xuống","Bulgarian Split Squat","3 × 10 mỗi chân","Mu bàn chân sau gác lên ghế, chân trước bước xa khoảng 2 bàn chân. Thân người hơi đổ trước, hạ thẳng xuống tới khi đùi trước gần song song sàn, đẩy bằng gót chân trước để đứng lên.","Giữ thân trên vững, đừng đổ người quá nhiều ra trước."],
+    ["Máy đẩy hông","Hip Thrust Machine","3 × 10–12","Lưng trên tựa vào đệm, đệm tì hoặc đai đặt ngang hông. Bàn chân rộng bằng vai, đặt sao cho ở trên cùng ống chân dựng thẳng. Đẩy hông lên tới khi thân thẳng từ vai tới gối, siết mông 1 giây, hạ chậm."],
+    ["Ngồi máy đạp đùi đặt chân cao","High Foot Leg Press","3 × 10–12","Cùng máy đạp đùi ở thứ 2 nhưng đặt chân cao sát mép trên bàn đạp, rộng hơn vai một chút, mũi chân hơi mở. Hạ chậm tới khi gối gập khoảng 90°, mông không nhấc khỏi đệm, rồi đạp ra bằng gót chân để mông làm việc nhiều hơn. Không khoá thẳng gối ở trên.","Đạp bằng gót, không nhấc gót khỏi bàn đạp: nhấc gót thì đùi trước làm thay mông."],
     ["Nằm sấp máy móc đùi sau","Lying Leg Curl","4 × 10–12","Nằm sấp, đầu gối ngay mép đệm, đệm chân đặt ngay trên gót. Ép hông xuống đệm, móc gót về phía mông, giữ 1 giây rồi hạ chậm tới gần thẳng chân."],
     ["Treo xà co gối","Hanging Knee Raise","3 × 10–12","Treo người, tay rộng bằng vai, gồng bụng để người không đung đưa. Co gối lên ngang hông rồi cuộn hông thêm một chút, hạ chậm."],
     ["Đứng dang tạ sang ngang","Lateral Raise","3 × 15","Giống bài dang tạ ở thứ 3 và thứ 5: tạ nhẹ, khuỷu tay hơi cong, dang tới ngang vai, hạ chậm. Lần tập vai giữa thứ 3 trong tuần để vai rộng."],
@@ -435,8 +435,8 @@ const VIDS = {
   "Lateral Raise":["F7DlykphJc4","Kỹ thuật dang tạ sang ngang","SmallGym","12:45",2024],
   "Face Pull":["94vy2V23vCk","Kỹ thuật kéo cáp về mặt","SmallGym","8:39",2024],
   "Crunch":["EPYiJmxBo94","Gập bụng và lỗi gập hông, từ phút 1:46 (làm trên ghế dốc, người mới làm trên sàn)","Anh Sơn Nguyễn Fitness","12:10",2023,106],
-  "Hip Thrust":["VSCqAl0xsj4","Hip Thrust đúng cách cho người mới","PT Fitness","7:54",2024],
-  "Bulgarian Split Squat":["LFmn4jRAs08","Bulgarian Split Squat: cách đặt chân, vị trí gối (lớp có HLV)","HT Fitness","9:38",2023]
+  "Hip Thrust Machine":["oURcOB5CUck","Cách sử dụng máy đẩy hông","The New Gym","0:50",2024],
+  "High Foot Leg Press":["ShBkmIclij8","Leg Press tập mông: đặt chân cao trên bàn đạp","YourFit Private Gym","1:57",2025]
 };
 const ERR = {
   "Squat":"Gối đổ vào trong khi đứng lên. Gót nhấc khỏi sàn. Cong lưng dưới ở điểm thấp nhất.",
@@ -459,8 +459,8 @@ const ERR = {
   "Dumbbell Shoulder Press":"Ưỡn lưng dưới quá mức. Hạ tạ quá ít, không về ngang tai. Để hai tạ đập vào nhau ở trên.",
   "Pec Deck":"Ghế chỉnh sai: tay cầm phải ngang ngực. Nhún vai, đẩy vai ra trước. Mở tay quá rộng ra sau, căng khớp vai.",
   "Crunch":"Đan tay sau gáy rồi kéo cổ. Ngồi dậy cả người (gập ở hông): lúc đó cơ đùi làm việc thay bụng, chỉ cần cuộn vai lên. Làm nhanh, giật người, nín thở.",
-  "Hip Thrust":"Ưỡn lưng dưới ở trên cùng thay vì siết mông. Ngửa cổ ra sau, cằm nên hướng về ngực. Đặt chân quá xa hoặc quá gần.",
-  "Bulgarian Split Squat":"Chân trước đặt quá gần ghế làm gót nhấc lên. Gối trước đổ vào trong. Đổ người ra trước, đẩy bằng chân sau.",
+  "Hip Thrust Machine":"Ưỡn lưng dưới ở trên cùng thay vì siết mông. Ngửa cổ ra sau, cằm nên hướng về ngực. Đặt chân quá xa hoặc quá gần.",
+  "High Foot Leg Press":"Hạ quá sâu làm mông và lưng dưới nhấc khỏi đệm. Nhấc gót, đạp bằng mũi chân. Khoá thẳng gối ở trên cùng.",
   "Hanging Knee Raise":"Đung đưa người lấy đà. Đá chân lên mà không cuộn hông: lúc đó chủ yếu cơ đùi làm việc. Hạ chân quá nhanh."
 };
 
@@ -493,8 +493,8 @@ const MUSC = {
   "Hammer Curl":[["Tay trước"],["Cẳng tay"]],
   "Face Pull":[["Vai sau"],["Lưng trên"]],
   "Crunch":[["Bụng"],[]],
-  "Hip Thrust":[["Mông"],["Đùi sau"]],
-  "Bulgarian Split Squat":[["Đùi trước","Mông"],["Đùi sau"]],
+  "Hip Thrust Machine":[["Mông"],["Đùi sau"]],
+  "High Foot Leg Press":[["Mông"],["Đùi trước","Đùi sau"]],
   "Lying Leg Curl":[["Đùi sau"],[]],
   "Hanging Knee Raise":[["Bụng dưới"],["Hông"]],
   "Standing Calf Raise":[["Bắp chân"],[]]
@@ -569,7 +569,7 @@ function renderDay(i){
     html += `<article class="ex">
       <div class="num">${j+1}</div>
       <div class="nm"><h3>${e[0]}</h3><div class="en">${e[1]}</div><div class="dose">${e[2]}</div>${musc(e[1])}</div>
-      <div class="how"><p>${e[3]}</p>${ERR[e[1]] ? `<p class="err"><b>Lỗi hay gặp:</b> ${ERR[e[1]]}</p>` : ""}${ALT[e[1]] ? `<p class="alt"><b>Chưa làm được:</b> ${ALT[e[1]]}</p>` : ""}</div>
+      <div class="how"><p>${e[3]}</p>${e[4] ? `<p class="tip"><b>Mẹo:</b> ${e[4]}</p>` : ""}${ERR[e[1]] ? `<p class="err"><b>Lỗi hay gặp:</b> ${ERR[e[1]]}</p>` : ""}${ALT[e[1]] ? `<p class="alt"><b>Chưa làm được:</b> ${ALT[e[1]]}</p>` : ""}</div>
       <div class="media">${v ? `<a class="vid" href="https://www.youtube.com/watch?v=${v[0]}${v[5] ? "&t=" + v[5] + "s" : ""}" target="_blank" rel="noopener" title="${esc(v[1])}">
         <span class="thumb"><img src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg" alt="" loading="lazy"><i>▶</i><em>${v[3]}</em></span>
         <span class="vinfo"><b>${esc(v[1])}</b><span>${esc(v[2])}, ${v[4]}</span></span></a>` : ""}</div>
