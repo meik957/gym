@@ -43,7 +43,7 @@
   nav.main{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
     padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
   .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-  .seg button{border:0;background:transparent;color:var(--muted);font:500 14px/1.2 inherit;font-family:inherit;min-height:48px;border-radius:8px;cursor:pointer}
+  .seg button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:500;line-height:1.2;min-height:48px;border-radius:8px;cursor:pointer}
   .seg button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft);font-weight:600}
   .view{display:none}
   .view.on{display:block}
@@ -165,6 +165,8 @@
   .tl:first-child{border-top:0}
   .tl b{font-weight:600}
   .tl span{font-size:.9rem;color:var(--muted)}
+  .tl.light{background:var(--panel);border-radius:8px;border-top-color:transparent;padding:7px 10px;margin:2px -10px}
+  .tl.light + .tl{border-top-color:transparent}
 
   /* Máy tính bảng */
   @media (min-width:700px){
@@ -216,7 +218,7 @@
   <section class="view" id="food">
     <div class="cols"><div class="c"><div class="sec">
       <h2>Mục tiêu mỗi ngày</h2>
-      <p>Với mức tập 5 buổi/tuần, cơ thể dùng khoảng <b>2.450 kcal/ngày</b>. Ăn ít hơn khoảng 500–600 kcal để giảm mỡ mà vẫn giữ và tăng được cơ.</p>
+      <p>Với mức tập 5 buổi/tuần, cơ thể dùng khoảng <b>2.450 kcal/ngày</b>. Ăn ít hơn khoảng 550–650 kcal để giảm mỡ mà vẫn giữ và tăng được cơ.</p>
       <div class="macros">
         <div class="macro"><b>1.800–1.900</b><span>kcal</span></div>
         <div class="macro"><b>130–135 g</b><span>đạm</span></div>
@@ -262,7 +264,7 @@
     </div></div><div class="cols"><div class="c"><div class="sec">
       <h2>Đổi món tương đương</h2>
       <div class="swap">
-        <div class="l">150 g ức gà</div><div>150 g thịt thăn heo (chọn thăn, không chọn nạc vai vì nhiều mỡ hơn) · 150 g bò nạc · 180 g cá rô phi/cá lóc · 230 g cá basa (cá basa ít đạm hơn) · 150 g tôm · 3 quả trứng + 4 lòng trắng · 300 g đậu phụ (luộc, sốt cà, áp chảo ít dầu)</div>
+        <div class="l">150 g ức gà</div><div>150 g thịt thăn heo (chọn thăn, không chọn nạc vai vì nhiều mỡ hơn) · 150 g bò nạc · 180 g cá rô phi/cá lóc · 230 g cá basa (cá basa ít đạm hơn) · 150 g tôm · 3 quả trứng + 4 lòng trắng · 400 g đậu phụ (luộc, sốt cà, áp chảo ít dầu)</div>
         <div class="l">1 chén cơm<br><span class="muted" style="font-weight:400">(~150 g cơm chín)</span></div><div>220–230 g khoai lang luộc (1 củ vừa) · 1 ổ bánh mì nhỏ · 1 bát bún/phở ít bánh · 60 g yến mạch</div>
         <div class="l">Rau</div><div>Rau xanh nào cũng được: cải, muống, bông cải, dưa leo, cà chua… ăn thoải mái</div>
       </div>
@@ -306,13 +308,14 @@
     <div class="sec">
       <h2>Cách tập</h2>
       <ul class="clean">
-        <li><b>Ưu tiên dáng đẹp:</b> vai rộng + lưng xô (dáng chữ V), ngực trên, tay, bụng, chân cân đối. Mỗi nhóm cơ được tập 2 lần/tuần. Vai giữa tập 3 lần/tuần vì đây là chỗ tạo dáng nhanh nhất.</li>
-        <li><b>Số hiệp × số lần:</b> làm đúng như ghi ở mỗi bài. Nghỉ <b>2 phút</b> giữa các hiệp ở bài nặng (Squat, Sumo Deadlift, đẩy ngực, kéo xô, đạp đùi, đẩy hông), <b>1 phút</b> ở bài nhỏ (tay, vai, bụng, bắp chân). Nghỉ đủ ở bài nặng giúp nâng được tạ nặng hơn và tăng cơ tốt hơn.</li>
+        <li><b>Ưu tiên dáng đẹp:</b> vai rộng + lưng xô (dáng chữ V), ngực trên, tay, bụng, chân cân đối. Mỗi nhóm cơ được tập 2 lần/tuần (tay trước có 1 buổi tập riêng, lần thứ 2 được tập phụ qua bài kéo xô). Vai giữa tập 3 lần/tuần vì đây là chỗ tạo dáng nhanh nhất.</li>
+        <li><b>Số hiệp × số lần:</b> làm đúng như ghi ở mỗi bài. Nghỉ <b>2 phút</b> giữa các hiệp ở bài nặng (Squat, Sumo Deadlift, đẩy ngực, kéo xô, đạp đùi, đẩy hông), <b>1,5 phút</b> ở bài vừa (đẩy vai tạ đơn, kéo cáp ngang bụng, kéo tạ một tay, móc đùi sau), <b>1 phút</b> ở bài nhỏ (tay, dang tạ, kéo cáp về mặt, ép ngực, bụng, bắp chân). Nghỉ đủ ở bài nặng giúp nâng được tạ nặng hơn và tăng cơ tốt hơn.</li>
         <li><b>Tay còn yếu:</b> 2–4 tuần đầu cứ dùng bài ở dòng "Chưa làm được" (chủ yếu là máy). Giảm tạ nhưng giữ đủ số hiệp và số lần. Bài kéo mà tay mỏi trước lưng thì dùng dây quấn cổ tay (khoảng 50–100 nghìn ở cửa hàng thể thao). Khi làm bài máy dễ dàng thì chuyển dần về bài gốc.</li>
         <li><b>Chọn tạ:</b> làm xong số lần quy định vẫn còn sức làm thêm 2 lần là vừa.</li>
         <li><b>Tăng tạ:</b> khi mọi hiệp đều làm đủ số lần tối đa một cách dễ dàng, buổi sau tăng 1 nấc.</li>
         <li><b>Nhịp:</b> nâng 1 giây, hạ chậm 2–3 giây. Thở ra khi đẩy/kéo, hít vào khi hạ.</li>
         <li>Đau mỏi cơ vài ngày đầu là bình thường. <b>Đau nhói ở khớp thì dừng bài đó.</b></li>
+        <li><b>An toàn với tạ đòn:</b> Squat và Bench Press luôn tập trong khung có thanh chắn an toàn (safety bar), chỉnh thanh chắn thấp hơn điểm thấp nhất một chút. Không có thanh chắn thì nhờ người đứng hỗ trợ, hoặc dùng máy Smith.</li>
         <li>Nhờ PT hoặc nhân viên phòng tập chỉnh dáng Squat và Sumo Deadlift ở 2–3 buổi đầu.</li>
         <li><b>Ngoài giờ tập:</b> đi bộ 7.000–10.000 bước/ngày. Đây là cách đốt mỡ thêm dễ nhất.</li>
         <li>Nếu có bệnh tim mạch, huyết áp, hoặc chấn thương lưng, gối, vai: hỏi bác sĩ trước khi tập.</li>
@@ -372,7 +375,7 @@ const ALT = {
 };
 const DAYS = [
   { d:"T2", tab:"Thứ 2", title:"Chân", short:"Chân", min:"~75", after:"Đi bộ dốc 15 phút", note:"Buổi chân nặng nhất trong tuần. Khởi động kỹ trước khi Squat.", ex:[
-    ["Gánh tạ ngồi xuống đứng lên","Squat","4 × 10–12","Thanh tạ đặt trên cơ vai sau, không đè lên cổ. Chân rộng bằng vai, mũi chân hơi mở. Hít sâu, gồng bụng, đẩy hông ra sau rồi ngồi xuống tới khi đùi song song sàn. Đẩy cả bàn chân xuống sàn để đứng lên, gối đi theo hướng mũi chân."],
+    ["Gánh tạ ngồi xuống đứng lên","Squat","4 × 10–12","Thanh tạ đặt trên cơ vai sau, không đè lên cổ. Chân rộng bằng vai, mũi chân hơi mở. Hít sâu, gồng bụng, đẩy hông ra sau rồi ngồi xuống tới khi đùi song song sàn. Đẩy cả bàn chân xuống sàn để đứng lên, gối đi theo hướng mũi chân.","Tập trong khung squat, gác thanh chắn an toàn thấp hơn điểm ngồi sâu nhất một chút. Nếu không đứng lên được thì ngồi hẳn xuống, thả tạ lên thanh chắn."],
     ["Kéo tạ đòn chân rộng","Sumo Deadlift","3 × 8–10","Chân rộng gần gấp đôi vai, mũi chân mở ra ngoài, thanh tạ sát ống chân. Tay cầm thanh ở giữa hai gối, ưỡn ngực, lưng thẳng. Đạp sàn và đưa hông ra trước để đứng thẳng, giữ thanh tạ sát người cả lúc lên và xuống. Bắt đầu với tạ nhẹ."],
     ["Ngồi máy đạp đùi","Leg Press","4 × 10–12","Lưng và mông áp sát đệm, chân đặt giữa bàn đạp, rộng bằng vai. Hạ tới khi gối gập khoảng 90°, mông chưa nhấc khỏi đệm, rồi đạp ra bằng cả bàn chân. Không khoá thẳng gối ở trên."],
     ["Ngồi máy móc đùi sau","Seated Leg Curl","3 × 12","Ngồi tựa lưng sát ghế, đệm chân đặt ngay trên gót, kéo gót xuống và về phía dưới ghế, giữ 1 giây rồi trả về chậm. Không nhấc mông khỏi ghế."],
@@ -380,7 +383,7 @@ const DAYS = [
   ]},
   { d:"T3", tab:"Thứ 3", title:"Ngực + Tay sau + Vai", short:"Ngực", min:"~75", after:"Đi bộ dốc 15 phút", ex:[
     ["Nằm ghế dốc đẩy tạ đơn","Incline Dumbbell Press","4 × 10–12","Ghế nghiêng khoảng 30°, lưng trên và mông áp ghế, hai chân chống chắc sàn. Hạ tạ xuống ngang ngực trên, khuỷu tay chếch khoảng 45–60° so với thân. Đẩy lên tới gần thẳng tay. Tập bài này đầu tiên khi còn khoẻ."],
-    ["Nằm đẩy ngực tạ đòn","Bench Press","3 × 10–12","Nằm ghế phẳng, mắt ngay dưới thanh tạ, khép hai bả vai lại, hai chân chống chắc sàn. Tay cầm rộng hơn vai một chút. Hạ thanh tạ chậm chạm nhẹ giữa ngực, khuỷu tay chếch khoảng 45–70° so với thân, rồi đẩy thẳng lên."],
+    ["Nằm đẩy ngực tạ đòn","Bench Press","3 × 10–12","Nằm ghế phẳng, mắt ngay dưới thanh tạ, khép hai bả vai lại, hai chân chống chắc sàn. Tay cầm rộng hơn vai một chút. Hạ thanh tạ chậm chạm nhẹ giữa ngực, khuỷu tay chếch khoảng 45–70° so với thân, rồi đẩy thẳng lên.","Tập một mình thì gác thanh chắn an toàn ngang ngực khi nằm, hoặc nhờ người đứng sau đầu hỗ trợ. Không cố thêm lần cuối khi đã thấy đuối."],
     ["Đè cáp tay sau","Triceps Pushdown","4 × 12–15","Đứng thẳng, hơi nghiêng người trước, khuỷu tay ép sát hông và đứng yên. Chỉ cẳng tay di chuyển: đẩy tay cầm xuống tới khi thẳng tay, giữ 1 giây, trả về chậm tới ngang ngực."],
     ["Kéo cáp duỗi tay sau qua đầu","Overhead Triceps Extension","4 × 12","Quay lưng vào máy cáp, bước một chân lên trước, gồng bụng. Hai khuỷu tay chỉ về phía trước và giữ sát đầu. Duỗi thẳng tay ra trước và lên trên, rồi gập lại chậm cho căng tay sau."],
     ["Đứng dang tạ sang ngang","Lateral Raise","3 × 15","Tạ nhẹ 2–5 kg, khuỷu tay hơi cong, người hơi nghiêng trước. Dang tay sang hai bên tới ngang vai, dẫn bằng khuỷu tay, hạ chậm 2–3 giây. Nghỉ ngắn 45–60 giây."],
@@ -393,18 +396,19 @@ const DAYS = [
     ["Đứng cuốn tạ đơn tay trước","Dumbbell Curl","4 × 12–15","Đứng thẳng, khuỷu tay sát hông và đứng yên, lòng bàn tay hướng lên. Cuốn tạ lên ngang vai, siết tay trước 1 giây, hạ chậm 2–3 giây tới khi thẳng tay.","Giữ cố định thân trên, không lắc lư người. Làm 12–15 lần với tạ vừa sức."],
     ["Cuốn tạ đơn kiểu cầm búa","Hammer Curl","4 × 12","Cầm tạ đơn dựng đứng như cầm búa, lòng bàn tay hướng vào người, cố định khuỷu tay, cuốn tạ lên ngang ngực rồi hạ chậm."]
   ]},
-  { d:"T5", tab:"Thứ 5", title:"Vai + Ngực + Lưng + Bụng", short:"Vai", min:"~75", after:"Đi bộ dốc 20 phút", note:"Có thêm bài ép ngực và kéo xô để ngực và lưng xô đều được tập 2 lần/tuần (ngực tổng 10 hiệp/tuần).", ex:[
+  { d:"T5", tab:"Thứ 5", title:"Vai + Ngực + Tay sau + Bụng", short:"Vai", min:"~75", after:"Đi bộ dốc 20 phút", note:"Có thêm bài ép ngực và đè cáp tay sau để ngực và tay sau đều được tập 2 lần/tuần (ngực tổng 10 hiệp/tuần). Không tập lưng vì hôm qua vừa tập lưng.", ex:[
     ["Ngồi đẩy tạ đơn qua đầu","Dumbbell Shoulder Press","3 × 10–12","Ngồi ghế dựng gần thẳng, lưng áp ghế. Tạ bắt đầu ngang tai, khuỷu tay hơi chếch ra trước. Đẩy lên quá đầu tới gần thẳng tay rồi hạ chậm về ngang tai."],
-    ["Ngồi kéo cáp từ trên xuống","Lat Pulldown","3 × 10–12","Giống bài kéo xô ở thứ 4: tay cầm rộng hơn vai, ưỡn ngực, hạ bả vai xuống trước rồi kéo thanh về ngực trên, trả lên chậm cho duỗi hết tay. Lần tập lưng xô thứ 2 trong tuần để lưng rộng."],
     ["Ngồi máy ép ngực","Pec Deck","3 × 12–15","Chỉnh ghế để tay cầm ngang ngực, lưng áp đệm. Khuỷu tay hơi cong, ép hai tay vào nhau trước ngực như động tác ôm, siết ngực 1 giây, mở ra chậm tới khi thấy ngực căng."],
     ["Đứng dang tạ sang ngang","Lateral Raise","4 × 12–15","Tạ nhẹ 2–5 kg, khuỷu tay hơi cong, người hơi nghiêng trước. Dang tay sang hai bên tới ngang vai, dẫn bằng khuỷu tay, hạ chậm 2–3 giây."],
     ["Kéo dây cáp về mặt","Face Pull","3 × 15","Ròng rọc đặt ngang mặt, cầm dây thừng. Kéo dây về phía trán, tách hai đầu dây sang hai bên, khuỷu tay mở cao ngang vai. Giữ 1 giây, trả về chậm."],
+    ["Đè cáp tay sau","Triceps Pushdown","3 × 12–15","Giống bài ở thứ 3: khuỷu tay ép sát hông và đứng yên, chỉ cẳng tay di chuyển. Đẩy xuống tới khi thẳng tay, giữ 1 giây, trả về chậm. Lần tập tay sau thứ 2 trong tuần."],
     ["Nằm gập bụng","Crunch","3 × 15","Nằm ngửa trên sàn, co gối, bàn chân áp sàn. Tay duỗi về phía gối (dễ nhất) hoặc đặt cạnh tai. Thở ra, cuộn vai lên khỏi sàn khoảng 10–15 cm, lưng dưới vẫn áp sàn, siết bụng 1 giây, hạ chậm.","Đừng dùng tay kéo cổ. Để tay gần tai, chỉ dùng bụng nâng người."]
   ]},
-  { d:"T6", tab:"Thứ 6", title:"Mông + Đùi sau + Vai", short:"Mông", min:"~75", after:"Đi bộ dốc 20 phút", note:"Buổi chân thứ hai, nhẹ hơn thứ 2.", ex:[
+  { d:"T6", tab:"Thứ 6", title:"Mông + Đùi sau + Lưng xô + Vai", short:"Mông", min:"~75", after:"Đi bộ dốc 15 phút", note:"Buổi chân thứ hai, nhẹ hơn thứ 2. Có thêm kéo xô (lưng đã nghỉ 2 ngày từ thứ 4), bụng và bắp chân.", ex:[
     ["Máy đẩy hông","Hip Thrust Machine","3 × 10–12","Lưng trên tựa vào đệm, đệm tì hoặc đai đặt ngang hông. Bàn chân rộng bằng vai, đặt sao cho ở trên cùng ống chân dựng thẳng. Đẩy hông lên tới khi thân thẳng từ vai tới gối, siết mông 1 giây, hạ chậm."],
     ["Ngồi máy đạp đùi đặt chân cao","High Foot Leg Press","3 × 10–12","Cùng máy đạp đùi ở thứ 2 nhưng đặt chân cao sát mép trên bàn đạp, rộng hơn vai một chút, mũi chân hơi mở. Hạ chậm tới khi gối gập khoảng 90°, mông không nhấc khỏi đệm, rồi đạp ra bằng gót chân để mông làm việc nhiều hơn. Không khoá thẳng gối ở trên.","Đạp bằng gót, không nhấc gót khỏi bàn đạp: nhấc gót thì đùi trước làm thay mông."],
-    ["Nằm sấp máy móc đùi sau","Lying Leg Curl","4 × 10–12","Nằm sấp, đầu gối ngay mép đệm, đệm chân đặt ngay trên gót. Ép hông xuống đệm, móc gót về phía mông, giữ 1 giây rồi hạ chậm tới gần thẳng chân."],
+    ["Nằm sấp máy móc đùi sau","Lying Leg Curl","3 × 10–12","Nằm sấp, đầu gối ngay mép đệm, đệm chân đặt ngay trên gót. Ép hông xuống đệm, móc gót về phía mông, giữ 1 giây rồi hạ chậm tới gần thẳng chân."],
+    ["Ngồi kéo cáp từ trên xuống","Lat Pulldown","3 × 10–12","Giống bài kéo xô ở thứ 4: tay cầm rộng hơn vai, ưỡn ngực, hạ bả vai xuống trước rồi kéo thanh về ngực trên, trả lên chậm cho duỗi hết tay. Lần tập lưng xô thứ 2 trong tuần để lưng rộng."],
     ["Treo xà co gối","Hanging Knee Raise","3 × 10–12","Treo người, tay rộng bằng vai, gồng bụng để người không đung đưa. Co gối lên ngang hông rồi cuộn hông thêm một chút, hạ chậm."],
     ["Đứng dang tạ sang ngang","Lateral Raise","3 × 15","Giống bài dang tạ ở thứ 3 và thứ 5: tạ nhẹ, khuỷu tay hơi cong, dang tới ngang vai, hạ chậm. Lần tập vai giữa thứ 3 trong tuần để vai rộng."],
     ["Đứng nhón gót","Standing Calf Raise","3 × 15","Lần tập bắp chân thứ 2 trong tuần. Nhón gót lên cao hết mức, giữ 1 giây, hạ xuống chậm cho căng hết bắp chân."]
